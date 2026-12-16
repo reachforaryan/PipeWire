@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      PIPEWIRE_HOST: "0.0.0.0"
+      PIPEWIRE_PORT: "8000"
+      PIPEWIRE_LOG_LEVEL: "INFO"
+      PIPEWIRE_CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173"]'
+      PIPEWIRE_GLOBAL_BUFFER_BYTES: "67108864"
+      PIPEWIRE_BUFFER_MAX_BYTES: "4194304"
+      PIPEWIRE_MAX_ACTIVE_STREAMS: "64"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
